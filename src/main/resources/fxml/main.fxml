@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" 
+            fx:controller="app.controller.MainController">
+    
+    <!-- Top Toolbar -->
+    <top>
+        <VBox>
+            <ToolBar>
+                <Button fx:id="btnLoadCsv" text="📂 Load CSV" onAction="#onLoadCsv" styleClass="toolbar-button"/>
+                <Separator orientation="VERTICAL"/>
+                <Button fx:id="btnTrainModel" text="🧠 Train Model" onAction="#onTrainModel" styleClass="toolbar-button"/>
+                <Button fx:id="btnEvaluate" text="📊 View Metrics" onAction="#onEvaluate" styleClass="toolbar-button"/>
+                <Separator orientation="VERTICAL"/>
+                <Button fx:id="btnPredict" text="🔍 Predict Selected" onAction="#onPredictSelected" styleClass="toolbar-button"/>
+                <Separator orientation="VERTICAL"/>
+                <Button fx:id="btnRefresh" text="🔄 Reconnect ML" onAction="#onRefreshConnection" styleClass="toolbar-button">
+                    <tooltip>
+                        <Tooltip text="Check connection to Python ML service (port 5000)"/>
+                    </tooltip>
+                </Button>
+                <Region HBox.hgrow="ALWAYS"/>
+                <ToggleButton fx:id="btnDarkMode" text="🌙 Dark Mode" onAction="#onToggleDarkMode" styleClass="toolbar-button"/>
+                <Separator orientation="VERTICAL"/>
+                <ProgressBar fx:id="progressBar" prefWidth="150" visible="false"/>
+            </ToolBar>
+            
+            <!-- Status Bar -->
+            <HBox styleClass="status-bar" spacing="10">
+                <padding>
+                    <Insets top="5" right="10" bottom="5" left="10"/>
+                </padding>
+                <Label text="Status:"/>
+                <Label fx:id="statusLabel" text="Ready" styleClass="status-text"/>
+            </HBox>
+        </VBox>
+    </top>
+    
+    <!-- Center - UPI Transaction Table -->
+    <center>
+        <TableView fx:id="transactionTable" styleClass="transaction-table">
+            <columns>
+                <TableColumn fx:id="colId" text="Transaction ID" prefWidth="120"/>
+                <TableColumn fx:id="colTimestamp" text="Timestamp" prefWidth="150"/>
+                <TableColumn fx:id="colAmount" text="Amount (₹)" prefWidth="100"/>
+                <TableColumn fx:id="colSenderUpi" text="Sender UPI" prefWidth="150"/>
+                <TableColumn fx:id="colRecipientUpi" text="Recipient UPI" prefWidth="150"/>
+                <TableColumn fx:id="colPaymentApp" text="Payment App" prefWidth="100"/>
+                <TableColumn fx:id="colTransactionType" text="Type" prefWidth="90"/>
+                <TableColumn fx:id="colCity" text="City" prefWidth="100"/>
+                <TableColumn fx:id="colSimSwap" text="SIM Swap" prefWidth="80"/>
+                <TableColumn fx:id="colVelocity" text="Velocity" prefWidth="70"/>
+                <TableColumn fx:id="colLabel" text="Label" prefWidth="80"/>
+                <TableColumn fx:id="colPrediction" text="Prediction Result" prefWidth="200"/>
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+        </TableView>
+    </center>
+    
+    <!-- Right - Metrics Panel -->
+    <right>
+        <VBox styleClass="metrics-panel" spacing="10" prefWidth="350">
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
+            
+            <Label text="📈 Model Metrics &amp; Information" styleClass="panel-title"/>
+            <Separator/>
+            
+            <TextArea fx:id="metricsArea" wrapText="true" editable="false" 
+                      VBox.vgrow="ALWAYS" styleClass="metrics-text">
+                <VBox.margin>
+                    <Insets top="5"/>
+                </VBox.margin>
+            </TextArea>
+            
+            <Label text="💡 Tips:" styleClass="tips-title"/>
+            <Label wrapText="true" styleClass="tips-text"
+                   text="• Load CSV to view transactions&#10;• Train model with labeled data&#10;• Select row and click Predict&#10;• Green = Legitimate, Red = Fraud"/>
+        </VBox>
+    </right>
+    
+</BorderPane>

@@ -1,0 +1,45 @@
+# Java
+target/
+*.class
+*.jar
+*.war
+*.ear
+.settings/
+.classpath
+.project
+*.iml
+.idea/
+
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Model files (large binary files)
+*.joblib
+*.pkl
+*.h5
+
+# Data files (generated/user-specific)
+data/*.csv
+!data/.gitkeep
+
+# Metrics and logs
+metrics_*.json
+*.log
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+*.swp
+*.swo
+*~
