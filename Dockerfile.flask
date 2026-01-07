@@ -1,0 +1,18 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install dependencies first for better Docker layer caching
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code and default model artifacts
+COPY app_lightgbm.py ./
+COPY generate_upi_dataset.py ./
+COPY train_upi_lgbm.py ./
+
+RUN mkdir -p /app/data
+
+EXPOSE 5000
+
+CMD ["sh", "-c", "if [ ! -f model_lgbm.joblib ]; then python generate_upi_dataset.py --n 2000 --fraud-ratio 0.05 --output data/upi_transactions.csv; python train_upi_lgbm.py --csv data/upi_transactions.csv --model-output model_lgbm.joblib --metrics-output metrics_lgbm.json; fi; python app_lightgbm.py"]

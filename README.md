@@ -1,165 +1,155 @@
 # UPI Fraud Detection System
 
-Desktop application for detecting fraud in Indian UPI transactions using machine learning.
+A JavaFX desktop app that flags suspicious Indian UPI transactions using:
+- a LightGBM model (served via a small Flask API), and
+- a simple rule-based detector for quick, explainable checks.
 
-## About
+The goal is to demonstrate an end-to-end ML workflow (data → training → evaluation → serving → UI) with a clean, reproducible setup.
 
-This project analyzes UPI payment transactions to identify potential fraud. It uses a LightGBM classifier trained on features like transaction amount, payment apps, device trust scores, SIM swap status, and user behavior patterns.
+## Tech stack
 
-Built as a college project for learning ML model deployment and JavaFX application development.
+- Java 21, JavaFX 23, Maven
+- Python 3.11, Flask, LightGBM
+- PostgreSQL (user accounts)
 
-## Tech Stack
+## Quick start (recommended)
 
-- Java 21 + JavaFX 23
-- Python 3.11
-- LightGBM
-- Flask
-- Maven
+This starts PostgreSQL + the Flask ML service using Docker Compose, then you run the JavaFX app.
 
-## Setup
+First run note: the Flask container trains a small model automatically if no model is present (so the first `docker compose up` can take a little longer).
 
-**Prerequisites:**
-- JDK 21
-- Python 3.11+
-- Maven 3.6+
-
-**Installation:**
-
-```bash
-# Clone repo
-git clone <repo-url>
-cd JAVAmlFraudDetetction
-
-# Python setup
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-
-# Java build
-mvn clean install
-
-# Generate training data
-python generate_upi_dataset.py --n 10000 --fraud-ratio 0.05
-
-# Train model
-python train_upi_lgbm.py
-```
-
-## Running
-
-**Quick start (Windows):**
 ```powershell
-.\start_all.ps1
-```
-
-**Manual start:**
-```bash
-# Terminal 1 - Start Flask API
-python app_lightgbm.py
-
-# Terminal 2 - Start JavaFX app
+copy .env.example .env
+docker compose up -d --build
 mvn javafx:run
 ```
 
-## Usage
+Stop services:
 
-1. Click "Load CSV" to import transaction data
-2. Select a transaction from the table
-3. Click "Predict Selected" to check if its fraudulent
-4. View prediction result and fraud probability
-
-You can also train a new model by clicking "Train Model" and selecting a CSV file.
-
-## Features
-
-**UI:**
-- Transaction table view
-- Dark/light mode toggle
-- Model metrics display
-- CSV import/export
-
-**Detection:**
-- ML prediction using LightGBM (21 features)
-- Rule-based checks (5 rules)
-- Fraud probability scoring
-
-**Fraud Rules:**
-1. SIM swap + amount > Rs.5000
-2. Transaction velocity > 10/hour
-3. New account + high amount
-4. Late night transactions (11 PM - 6 AM)
-5. Round amount patterns
-
-## Model Details
-
-- Algorithm: LightGBM Gradient Boosting
-- Training data: 10,000 synthetic UPI transactions
-- Features: 16 base + 5 engineered
-- Accuracy: 100% on test set
-- Threshold: 0.10 for fraud classification
-
-Main features used:
-- Sender/recipient UPI IDs
-- Payment app (PhonePe, GPay, Paytm)
-- Amount, transaction type
-- Device trust score
-- SIM swap status
-- Transaction velocity
-- Account age, user age
-- Transaction hour, city
-
-## Project Structure
-
-```
-src/main/java/app/
-  - Main.java
-  - controller/MainController.java
-  - model/Transaction.java
-  - service/CsvLoader.java, ModelService.java
-  - ml/RuleBasedDetector.java
-src/main/resources/
-  - fxml/main.fxml
-  - css/styles.css, styles-dark.css
-generate_upi_dataset.py
-train_upi_lgbm.py
-app_lightgbm.py
-requirements.txt
-pom.xml
+```powershell
+docker compose down
 ```
 
-## API Endpoints
+## Setup (no Docker)
 
-Flask runs on http://127.0.0.1:5000
+Prerequisites:
+- JDK 21
+- Maven 3.6+
+- Python 3.11+
+- PostgreSQL (local install)
 
-- POST /train - Train model with CSV
-- POST /predict - Get fraud prediction
-- GET /metrics - Model performance stats
-- GET /model-info - Model metadata
+Python environment:
 
-## Testing
+```powershell
+python -m venv venv
+./venv/Scripts/activate
+pip install -r requirements.txt
+```
 
-```bash
+Database (defaults used by the app):
+- `FRAUD_DB_URL=jdbc:postgresql://localhost:5432/fraud_detection`
+- `FRAUD_DB_USER=postgres`
+- `FRAUD_DB_PASSWORD=postgres`
+
+Tip: You can keep these values in a local `.env` file (see `.env.example`) and export them in your shell before running the app.
+
+Then run:
+
+```powershell
+# Terminal 1
+./venv/Scripts/python.exe app_lightgbm.py
+
+# Terminal 2
+mvn javafx:run
+```
+
+## User authentication
+
+On startup the app shows a login screen. Users are stored in PostgreSQL.
+
+First run behavior:
+- the app creates the `app_users` table (if missing)
+- a default admin user is seeded:
+  - Username: `admin`
+  - Password: `admin123`
+
+## Training + evaluation (ML)
+
+Generate synthetic data and train the model:
+
+```powershell
+./venv/Scripts/python.exe generate_upi_dataset.py --n 10000 --fraud-ratio 0.05
+./venv/Scripts/python.exe train_upi_lgbm.py
+```
+
+Evaluation outputs are written to `metrics_lgbm.json` and exposed via `GET /metrics`:
+- PR-AUC (Average Precision) and ROC-AUC
+- confusion matrix
+- precision / recall / F1 at the chosen threshold
+
+Example shape of the metrics file:
+
+```json
+{
+  "threshold": 0.10,
+  "pr_auc": 0.00,
+  "auc": 0.00,
+  "precision": 0.00,
+  "recall": 0.00,
+  "f1_score": 0.00,
+  "confusion_matrix": {
+    "true_negative": 0,
+    "false_positive": 0,
+    "false_negative": 0,
+    "true_positive": 0
+  }
+}
+```
+
+Note: Because the dataset is synthetic and imbalanced, accuracy can be misleading; PR-AUC + precision/recall and the confusion matrix are more informative.
+
+## Using the app
+
+1. Load a CSV of UPI transactions
+2. Select a transaction
+3. Run ML prediction and rule-based checks
+4. Review the fraud probability and reason flags
+
+## API endpoints
+
+Flask runs on `http://127.0.0.1:5000`:
+- `GET /` health
+- `POST /train` train with a CSV path
+- `POST /predict` predict fraud for a transaction
+- `GET /metrics` current evaluation metrics
+- `GET /model-info` model metadata
+
+## Tests
+
+Java:
+
+```powershell
 mvn test
 ```
 
-Tests included:
-- CsvLoaderTest.java
-- RuleBasedDetectorTest.java
+Python:
+
+```powershell
+./venv/Scripts/python.exe test_training.py
+```
+
+## Project layout
+
+- `src/main/java/app/` JavaFX app, services, models
+- `src/main/resources/` FXML + CSS
+- `app_lightgbm.py` Flask ML service
+- `train_upi_lgbm.py` training + evaluation
+- `generate_upi_dataset.py` synthetic dataset generator
 
 ## Limitations
 
-- Uses synthetic data, not real fraud patterns
-- No database (file-based storage)
-- Single user only
-- Flask debug mode enabled
-
-## Future Work
-
-- Add PostgreSQL database
-- User authentication
-- Email alerts for fraud
-- Better visualizations
-- Deploy to cloud
+- Model is trained on synthetic data (use a realistic holdout set for stronger validation)
+- PostgreSQL must be available for login
 
 ## Contributors
 
@@ -167,8 +157,7 @@ Tests included:
 - Aditya Rathour
 - Himshikha Chauhan
 
-B.Tech CSE (Data Science)  
-Galgotias University
+B.Tech CSE (Data Science), Galgotias University
 
 ## License
 

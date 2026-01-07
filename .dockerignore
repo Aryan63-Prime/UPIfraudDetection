@@ -1,0 +1,21 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+
+# Java/Maven
+target/
+
+# Data + model artifacts (generated)
+data/*.csv
+*.joblib
+metrics_*.json
+
+# Git
+.git/
+.github/
+
+# OS/IDE
+.vscode/
+.DS_Store
+Thumbs.db

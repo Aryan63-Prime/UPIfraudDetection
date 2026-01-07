@@ -73,11 +73,11 @@ class UPIFraudDetectionTrainer:
         
         # 2. SIM swap + large amount (common UPI fraud)
         df['sim_swap_high_amount'] = ((df['sim_swap_recent'] == 1) & (df['amount'] > 10000)).astype(int)
-        print("  Created sim_swap_high_amount (SIM swap with >₹10,000)")
+        print("  Created sim_swap_high_amount (SIM swap with >Rs.10,000)")
         
         # 3. New account risk (new accounts with large transactions)
         df['new_account_large_amount'] = ((df['account_age_days'] < 30) & (df['amount'] > 5000)).astype(int)
-        print("  Created new_account_large_amount (account <30 days with >₹5,000)")
+        print("  Created new_account_large_amount (account <30 days with >Rs.5,000)")
         
         # 4. Unusual hour transactions (11 PM - 6 AM)
         df['unusual_hour'] = ((df['transaction_hour'] >= 23) | (df['transaction_hour'] < 6)).astype(int)
@@ -86,11 +86,11 @@ class UPIFraudDetectionTrainer:
         # 5. Round amount pattern (bot/automated fraud)
         round_amounts = [1000, 2000, 5000, 10000, 15000, 20000, 25000, 50000]
         df['round_amount_flag'] = df['amount'].isin(round_amounts).astype(int)
-        print("  Created round_amount_flag (exact round amounts like ₹1000, ₹5000)")
+        print("  Created round_amount_flag (exact round amounts like Rs.1000, Rs.5000)")
         
         # 6. Suspicious trust score patterns
         df['low_trust_high_amount'] = ((df['device_trust_score'] < 0.3) & (df['amount'] > 5000)).astype(int)
-        print("  Created low_trust_high_amount (trust <0.3 with >₹5,000)")
+        print("  Created low_trust_high_amount (trust <0.3 with >Rs.5,000)")
         
         # 7. Very new account (< 7 days)
         df['very_new_account'] = (df['account_age_days'] < 7).astype(int)
@@ -102,7 +102,7 @@ class UPIFraudDetectionTrainer:
         
         # 9. Young user high amount (age < 25 with > ₹15,000)
         df['young_high_spender'] = ((df['user_age'] < 25) & (df['amount'] > 15000)).astype(int)
-        print("  Created young_high_spender (age <25 with >₹15,000)")
+        print("  Created young_high_spender (age <25 with >Rs.15,000)")
         
         # 10. Risk score (weighted composite)
         df['risk_score'] = (
@@ -179,7 +179,7 @@ class UPIFraudDetectionTrainer:
     def train_model(self, X, y, test_size=0.25, random_state=42):
         """Train enhanced LightGBM model optimized for UPI fraud patterns"""
         
-        print("\n🔧 Splitting data into train/test sets...")
+        print("\nSplitting data into train/test sets...")
         X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=test_size, random_state=random_state, stratify=y
         )
@@ -192,7 +192,7 @@ class UPIFraudDetectionTrainer:
         legit_count = len(y_train) - fraud_count
         scale_pos_weight = legit_count / fraud_count if fraud_count > 0 else 1.0
         
-        print(f"\n⚖️  Class imbalance:")
+        print("\nClass imbalance:")
         print(f"  Legitimate: {legit_count} ({legit_count/len(y_train)*100:.1f}%)")
         print(f"  Fraud: {fraud_count} ({fraud_count/len(y_train)*100:.2f}%)")
         print(f"  Scale weight: {scale_pos_weight:.2f}")
@@ -217,7 +217,7 @@ class UPIFraudDetectionTrainer:
             'verbose': -1
         }
         
-        print("\n🧠 Training UPI Fraud Detection Model (LightGBM)...")
+        print("\nTraining UPI Fraud Detection Model (LightGBM)...")
         print("  Optimized Parameters for Indian UPI Patterns:")
         for key, val in params.items():
             if key not in ['verbose', 'random_state']:
@@ -321,7 +321,7 @@ class UPIFraudDetectionTrainer:
         print(f"AUC-ROC:   {auc:.4f}")
         print(f"PR-AUC:    {pr_auc:.4f}")
         
-        print(f"\n📈 Confusion Matrix (Threshold: {self.best_threshold:.2f}):")
+        print(f"\nConfusion Matrix (Threshold: {self.best_threshold:.2f}):")
         print(f"  True Negatives:  {tn:>4} (Correctly identified legitimate UPI)")
         print(f"  False Positives: {fp:>4} (Legitimate flagged as fraud)")
         print(f"  False Negatives: {fn:>4} (Fraud missed - CRITICAL for UPI)")
@@ -355,17 +355,17 @@ class UPIFraudDetectionTrainer:
             'importance': importance
         }).sort_values('importance', ascending=False)
         
-        print("\n📈 Top UPI Fraud Detection Features (by importance):")
+        print("\nTop UPI Fraud Detection Features (by importance):")
         print("-" * 70)
         for idx, row in feature_importance.iterrows():
             bar_length = int(row['importance'] / feature_importance['importance'].max() * 40)
-            bar = '█' * bar_length
+            bar = '#' * bar_length
             print(f"  {row['feature']:<35} {bar} {row['importance']:>10.0f}")
     
     def save_model(self, model_path='model_lgbm.joblib', metrics_path='metrics_lgbm.json'):
         """Save UPI fraud detection model with metadata"""
         
-        print(f"\n💾 Saving UPI fraud detection model to {model_path}...")
+        print(f"\nSaving UPI fraud detection model to {model_path}...")
         
         # Save model with all metadata
         model_data = {
@@ -380,12 +380,12 @@ class UPIFraudDetectionTrainer:
         print("Model saved with UPI-optimized threshold")
         
         # Save metrics
-        print(f"💾 Saving metrics to {metrics_path}...")
+        print(f"Saving metrics to {metrics_path}...")
         with open(metrics_path, 'w') as f:
             json.dump(self.metrics, f, indent=2)
         print("Metrics saved")
     
-    def run_full_pipeline(self):
+    def run_full_pipeline(self, model_path='model_lgbm.joblib', metrics_path='metrics_lgbm.json'):
         """Execute the complete UPI fraud detection training pipeline"""
         
         print("\n" + "="*70)
@@ -402,7 +402,7 @@ class UPIFraudDetectionTrainer:
         self.evaluate_model(X_test, y_test)
         
         # Save
-        self.save_model()
+        self.save_model(model_path=model_path, metrics_path=metrics_path)
         
         print("\nUPI fraud detection training complete!")
         print("="*70 + "\n")
@@ -435,7 +435,7 @@ def main():
     
     # Create UPI fraud detection trainer and run
     trainer = UPIFraudDetectionTrainer(args.csv)
-    trainer.run_full_pipeline()
+    trainer.run_full_pipeline(model_path=args.model_output, metrics_path=args.metrics_output)
 
 
 if __name__ == '__main__':

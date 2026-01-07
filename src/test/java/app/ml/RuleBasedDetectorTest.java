@@ -24,103 +24,163 @@ class RuleBasedDetectorTest {
     }
     
     @Test
-    void testRule1_HighAmountWithoutCardPresent() {
+    void testRule1_SimSwapHighAmount() {
         Transaction txn = new Transaction(
             "TXN_001",
             LocalDateTime.now(),
-            2500.00,  // High amount
+            "alice@upi",
+            "merchant@upi",
+            6000.00,
+            "P2M",
             "Electronics",
-            "USA",
-            false,    // Card NOT present
+            "PhonePe",
             0.75,
-            false,
             35,
+            365,
+            true,
+            "Delhi",
+            10,
+            1,
             0
         );
-        
+
         RuleBasedDetector.Result result = RuleBasedDetector.check(txn, recentTransactions);
-        
+
         assertTrue(result.isSuspicious());
         assertEquals(1, result.getRuleTriggered());
-        assertTrue(result.getReason().contains("High amount"));
+        assertTrue(result.getReason().toLowerCase().contains("sim swap"));
     }
-    
+
     @Test
-    void testRule1_HighAmountWithCardPresent() {
+    void testRule2_ExtremeVelocity() {
         Transaction txn = new Transaction(
             "TXN_002",
             LocalDateTime.now(),
-            2500.00,  // High amount
-            "Electronics",
-            "USA",
-            true,     // Card IS present
-            0.75,
+            "alice@upi",
+            "bob@upi",
+            500.00,
+            "P2P",
+            "Grocery",
+            "GPay",
+            0.85,
+            30,
+            200,
             false,
-            35,
+            "Mumbai",
+            12,
+            11,
             0
         );
-        
+
         RuleBasedDetector.Result result = RuleBasedDetector.check(txn, recentTransactions);
-        
-        // Should NOT trigger rule 1 because card is present
-        assertFalse(result.isSuspicious());
+
+        assertTrue(result.isSuspicious());
+        assertEquals(2, result.getRuleTriggered());
+        assertTrue(result.getReason().toLowerCase().contains("velocity"));
     }
-    
+
     @Test
-    void testRule2_InternationalWithLowTrust() {
+    void testRule3_NewAccountLargeAmount() {
         Transaction txn = new Transaction(
             "TXN_003",
             LocalDateTime.now(),
-            500.00,
-            "Online_Retail",
-            "China",
-            true,
-            0.15,     // Low trust score
-            true,     // International
-            40,
+            "newuser@upi",
+            "merchant@upi",
+            7000.00,
+            "P2M",
+            "Mobile_Recharge",
+            "Paytm",
+            0.60,
+            22,
+            10,
+            false,
+            "Pune",
+            14,
+            1,
             0
         );
-        
+
         RuleBasedDetector.Result result = RuleBasedDetector.check(txn, recentTransactions);
-        
+
         assertTrue(result.isSuspicious());
-        assertEquals(2, result.getRuleTriggered());
-        assertTrue(result.getReason().contains("International"));
+        assertEquals(3, result.getRuleTriggered());
+        assertTrue(result.getReason().toLowerCase().contains("new account"));
     }
-    
+
     @Test
-    void testRule2_InternationalWithHighTrust() {
+    void testRule4_UnusualHourLargeAmount() {
         Transaction txn = new Transaction(
             "TXN_004",
             LocalDateTime.now(),
-            500.00,
-            "Online_Retail",
-            "Canada",
-            true,
-            0.85,     // High trust score
-            true,     // International
-            40,
+            "alice@upi",
+            "bob@upi",
+            15000.00,
+            "P2P",
+            "Transfer",
+            "GPay",
+            0.90,
+            28,
+            365,
+            false,
+            "Noida",
+            1,
+            1,
             0
         );
-        
+
         RuleBasedDetector.Result result = RuleBasedDetector.check(txn, recentTransactions);
-        
-        // Should NOT trigger because trust is high
-        assertFalse(result.isSuspicious());
+
+        assertTrue(result.isSuspicious());
+        assertEquals(4, result.getRuleTriggered());
+        assertTrue(result.getReason().toLowerCase().contains("unusual"));
+    }
+
+    @Test
+    void testRule5_RoundAmountPattern() {
+        Transaction txn = new Transaction(
+            "TXN_005",
+            LocalDateTime.now(),
+            "alice@upi",
+            "bob@upi",
+            5000.00,
+            "P2P",
+            "Transfer",
+            "PhonePe",
+            0.90,
+            28,
+            365,
+            false,
+            "Delhi",
+            12,
+            1,
+            0
+        );
+
+        RuleBasedDetector.Result result = RuleBasedDetector.check(txn, recentTransactions);
+
+        assertTrue(result.isSuspicious());
+        assertEquals(5, result.getRuleTriggered());
+        assertTrue(result.getReason().toLowerCase().contains("round"));
     }
     
     @Test
     void testLegitimateTransaction() {
         Transaction txn = new Transaction(
-            "TXN_005",
+            "TXN_006",
             LocalDateTime.now(),
-            75.50,     // Normal amount
+            "alice@upi",
+            "bob@upi",
+            999.00,
+            "P2P",
             "Grocery",
-            "USA",
-            true,      // Card present
-            0.90,      // High trust
-            false,     // Domestic
+            "PhonePe",
+            0.90,
             32,
+            365,
+            false,
+            "Delhi",
+            12,
+            1,
             0
         );
         
@@ -134,23 +194,29 @@ class RuleBasedDetectorTest {
     @Test
     void testUpdateRecentTransactions() {
         Transaction txn = new Transaction(
-            "CARD_0001_TXN_000001",
+            "TXN_007",
             LocalDateTime.now(),
+            "alice@upi",
+            "bob@upi",
             100.00,
+            "P2P",
             "Grocery",
-            "USA",
-            true,
+            "GPay",
             0.85,
-            false,
             30,
+            365,
+            false,
+            "Delhi",
+            12,
+            1,
             0
         );
         
         Map<String, List<Transaction>> recent = new HashMap<>();
         
         RuleBasedDetector.updateRecentTransactions(txn, recent);
-        
-        assertTrue(recent.containsKey("CARD"));
-        assertEquals(1, recent.get("CARD").size());
+
+        assertTrue(recent.containsKey("alice@upi"));
+        assertEquals(1, recent.get("alice@upi").size());
     }
 }

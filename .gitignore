@@ -34,6 +34,11 @@ data/*.csv
 metrics_*.json
 *.log
 
+# Local environment files (do not commit)
+.env
+.env.*
+!.env.example
+
 # OS specific
 .DS_Store
 Thumbs.db

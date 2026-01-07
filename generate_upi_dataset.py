@@ -303,9 +303,9 @@ def print_statistics(transactions):
     print(f"Legitimate: {legit:,} ({legit/total*100:.1f}%)")
     print(f"Fraudulent: {fraud:,} ({fraud/total*100:.2f}%)")
     print(f"\nAverage Amount:")
-    print(f"  Overall: ₹{avg_amount:,.2f}")
-    print(f"  Legitimate: ₹{legit_avg:,.2f}")
-    print(f"  Fraudulent: ₹{fraud_avg:,.2f}")
+    print(f"  Overall: Rs.{avg_amount:,.2f}")
+    print(f"  Legitimate: Rs.{legit_avg:,.2f}")
+    print(f"  Fraudulent: Rs.{fraud_avg:,.2f}")
     
     # Payment app distribution
     apps = {}

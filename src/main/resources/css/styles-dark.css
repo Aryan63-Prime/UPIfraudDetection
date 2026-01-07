@@ -5,7 +5,7 @@
     -fx-font-family: "SF Pro Display", "Inter", "Segoe UI", "Roboto", system-ui, sans-serif;
     -fx-font-size: 14px;
     -fx-base: #1a202c;
-    -fx-background-color: linear-gradient(135deg, #0f172a 0%, #020617 60%, #111827 100%);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #0f172a 0%, #020617 60%, #111827 100%);
 }
 
 /* Dark toolbar */
@@ -26,7 +26,7 @@
 
 /* Modern button design with dark theme */
 .toolbar-button {
-    -fx-background-color: linear-gradient(135deg, #4c6fff, #7c3aed);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #4c6fff, #7c3aed);
     -fx-border-color: transparent;
     -fx-border-radius: 8;
     -fx-background-radius: 8;
@@ -40,14 +40,14 @@
 }
 
 .toolbar-button:hover {
-    -fx-background-color: linear-gradient(135deg, #3749b7, #7c3aed);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #3749b7, #7c3aed);
     -fx-scale-x: 1.03;
     -fx-scale-y: 1.03;
     -fx-effect: dropshadow(gaussian, rgba(76, 111, 255, 0.40), 14, 0.3, 0, 5);
 }
 
 .toolbar-button:pressed {
-    -fx-background-color: linear-gradient(135deg, #303f9f, #5b21b6);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #303f9f, #5b21b6);
     -fx-scale-x: 0.98;
     -fx-scale-y: 0.98;
     -fx-effect: none;
@@ -117,7 +117,7 @@
 }
 
 .transaction-table .column-header {
-    -fx-background-color: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #0f172a 0%, #1e293b 100%);
     -fx-font-weight: 600;
     -fx-text-fill: #cbd5e1;
     -fx-border-color: #334155;
@@ -145,7 +145,7 @@
 }
 
 .transaction-table .table-row-cell:selected {
-    -fx-background-color: linear-gradient(135deg, #4c6fff, #7c3aed);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #4c6fff, #7c3aed);
     -fx-background-insets: 0;
 }
 
@@ -153,7 +153,7 @@
     -fx-text-fill: white;
     -fx-font-weight: 600;
 }
-}
+
 
 /* Dark metrics panel */
 .metrics-panel {
@@ -202,7 +202,7 @@
 }
 
 .progress-bar .bar {
-    -fx-background-color: linear-gradient(135deg, #4c6fff, #7c3aed);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #4c6fff, #7c3aed);
     -fx-background-radius: 999;
     -fx-padding: 3;
 }
@@ -223,6 +223,80 @@
     -fx-border-width: 1;
 }
 
+/* ---------- Login (centered card) ---------- */
+.login-background {
+    -fx-background-color: transparent;
+}
+
+.login-card {
+    -fx-background-color: rgba(15, 23, 42, 0.92);
+    -fx-background-radius: 16;
+    -fx-border-radius: 16;
+    -fx-border-color: rgba(148, 163, 184, 0.30);
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 30, 0.35, 0, 10);
+    -fx-padding: 22;
+}
+
+.login-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #f1f5f9;
+}
+
+.login-subtitle {
+    -fx-font-size: 12px;
+    -fx-font-weight: 500;
+    -fx-text-fill: #94a3b8;
+}
+
+.login-separator .line {
+    -fx-border-color: rgba(148, 163, 184, 0.25);
+    -fx-border-width: 0 0 1 0;
+}
+
+.login-field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #cbd5e1;
+}
+
+.login-field {
+    -fx-background-color: rgba(30, 41, 59, 0.85);
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: rgba(148, 163, 184, 0.25);
+    -fx-border-width: 1;
+    -fx-padding: 10 12 10 12;
+    -fx-prompt-text-fill: rgba(148, 163, 184, 0.85);
+    -fx-text-fill: #e2e8f0;
+}
+
+.login-field:focused {
+    -fx-border-color: rgba(76, 111, 255, 0.85);
+    -fx-background-color: rgba(30, 41, 59, 0.95);
+    -fx-effect: dropshadow(gaussian, rgba(76, 111, 255, 0.20), 16, 0.25, 0, 4);
+}
+
+.login-message {
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #fbbf24;
+    -fx-background-color: rgba(245, 158, 11, 0.12);
+    -fx-border-color: rgba(245, 158, 11, 0.30);
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 10 12 10 12;
+}
+
+.login-primary-button {
+    -fx-text-fill: #ffffff;
+}
+
+.login-secondary-button {
+    -fx-font-weight: 600;
+}
+
 /* Dark scroll bar */
 .scroll-bar {
     -fx-background-color: transparent;
@@ -230,13 +304,13 @@
 }
 
 .scroll-bar .thumb {
-    -fx-background-color: linear-gradient(135deg, #4c6fff, #7c3aed);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #4c6fff, #7c3aed);
     -fx-background-radius: 6;
     -fx-background-insets: 2;
 }
 
 .scroll-bar .thumb:hover {
-    -fx-background-color: linear-gradient(135deg, #3749b7, #7c3aed);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #3749b7, #7c3aed);
 }
 
 .scroll-bar .track {
@@ -258,7 +332,7 @@
 }
 
 .alert .header-panel {
-    -fx-background-color: linear-gradient(135deg, #4c6fff, #7c3aed);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #4c6fff, #7c3aed);
     -fx-background-radius: 14 14 0 0;
 }
 
@@ -294,10 +368,10 @@ Label {
 
 /* Toggle button selected state */
 .toggle-button:selected {
-    -fx-background-color: linear-gradient(135deg, #10b981, #059669);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #10b981, #059669);
     -fx-text-fill: white;
 }
 
 .toggle-button:selected:hover {
-    -fx-background-color: linear-gradient(135deg, #059669, #047857);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #059669, #047857);
 }

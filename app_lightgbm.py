@@ -198,12 +198,16 @@ def predict():
     Expected JSON:
     {
         "amount": 1500.00,
+        "transaction_type": "P2M",
         "merchant_category": "Electronics",
-        "country": "USA",
-        "card_present": 0,
+        "payment_app": "GPay",
         "device_trust_score": 0.45,
-        "is_international": 0,
-        "card_holder_age": 35
+        "user_age": 35,
+        "account_age_days": 180,
+        "sim_swap_recent": 0,
+        "city": "Delhi",
+        "transaction_hour": 14,
+        "transactions_last_hour": 2
     }
     
     Returns:

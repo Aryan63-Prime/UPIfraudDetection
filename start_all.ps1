@@ -20,15 +20,15 @@ Write-Host "Installing Python dependencies..." -ForegroundColor Yellow
 pip install -r requirements.txt
 
 # Generate sample data if it doesn't exist
-if (-not (Test-Path "data\sample_transactions.csv")) {
-    Write-Host "Generating sample transaction data..." -ForegroundColor Yellow
-    python generate_dataset.py --n 2000
+if (-not (Test-Path "data\upi_transactions.csv")) {
+    Write-Host "Generating sample UPI transaction data..." -ForegroundColor Yellow
+    python generate_upi_dataset.py --n 2000 --fraud-ratio 0.05 --output data\upi_transactions.csv
 }
 
 # Train model if it doesn't exist
 if (-not (Test-Path "model_lgbm.joblib")) {
-    Write-Host "Training initial model..." -ForegroundColor Yellow
-    python train_lightgbm.py --csv data\sample_transactions.csv
+    Write-Host "Training initial UPI model..." -ForegroundColor Yellow
+    python train_upi_lgbm.py --csv data\upi_transactions.csv --model-output model_lgbm.joblib --metrics-output metrics_lgbm.json
 }
 
 # Start Flask ML service in background

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="app.controller.LoginController"
+           styleClass="login-background">
+
+    <padding>
+        <Insets top="34" right="34" bottom="34" left="34"/>
+    </padding>
+
+    <VBox spacing="14" maxWidth="420" styleClass="login-card">
+        <Label text="Welcome back" styleClass="login-title"/>
+        <Label text="Sign in to continue" styleClass="login-subtitle"/>
+
+        <Separator styleClass="login-separator"/>
+
+        <VBox spacing="10">
+            <VBox spacing="6">
+                <Label text="Username" styleClass="login-field-label"/>
+                <TextField fx:id="usernameField" promptText="e.g. admin" styleClass="login-field"/>
+            </VBox>
+
+            <VBox spacing="6">
+                <Label text="Password" styleClass="login-field-label"/>
+                <PasswordField fx:id="passwordField" promptText="Password" styleClass="login-field"/>
+            </VBox>
+        </VBox>
+
+        <Label fx:id="messageLabel" text="" wrapText="true" styleClass="login-message"/>
+
+        <HBox spacing="10">
+            <Button text="Login" onAction="#onLogin" defaultButton="true" styleClass="toolbar-button login-primary-button"/>
+            <Button text="Create account" onAction="#onRegister" styleClass="button login-secondary-button"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Cancel" onAction="#onExit" cancelButton="true" styleClass="button login-secondary-button"/>
+        </HBox>
+
+        <Label text="First run: default admin is admin / admin123" styleClass="tips-text" wrapText="true"/>
+    </VBox>
+
+</StackPane>
